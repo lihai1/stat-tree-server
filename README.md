@@ -175,6 +175,7 @@ go build -o stat-tree-server cmd/server/main.go
 - `POST /api/generate/analyze` - Analyze user-selected numbers (all treated as regulars)
 - `POST /api/score/form` - Score a form's pair-heat index vs. random expectation (100 = average)
 - `POST /api/generate/simulate` - Backtest a ticket against historical draws
+- `GET /api/generate/latest-draw` - Newest draw in the archive
 
 ### gRPC Services
 
@@ -185,6 +186,7 @@ The server exposes gRPC services defined in `proto/lottery.proto`:
 - `Analyze` - Analyze user-selected numbers against historical data (all regulars)
 - `ScoreForm` - Absolute pair-heat index for a form (observed pair hits vs. random expectation ×100; 100 = average)
 - `Simulate` - Backtest a ticket against every historical draw in a date window
+- `GetLatestDraw` - Newest draw in the archive (`NotFound` when it is empty)
 
 ## Configuration
 

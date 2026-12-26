@@ -2,8 +2,11 @@ package services
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"time"
+
+	"github.com/jackc/pgx/v5"
 
 	lotterytree "github.com/lihai1/stat-tree-server/internal/lottery-tree"
 	"github.com/lihai1/stat-tree-server/internal/repository"
@@ -20,6 +23,9 @@ const version = "1.0.0"
 // is built through depth 6 (the six regular numbers drawn), so groups larger
 // than six have no meaning and cannot be answered from the cache.
 var errUnsupportedGroupSize = status.Error(codes.InvalidArgument, "statistics: group size (form_type) must be between 1 and 6, because each draw has 6 regular numbers")
+
+// errNoDraws is returned by GetLatestDraw when the archive holds no draws.
+var errNoDraws = status.Error(codes.NotFound, "the archive has no draws")
 
 // LotteryService implements the lotteryv1.LotteryServiceServer interface.
 // It is a thin layer over the LotteryManager cache and the LotteryArchive /
@@ -104,6 +110,17 @@ func (s *LotteryService) GenerateForm(ctx context.Context, req *lotteryv1.Genera
 		howMany = 50
 	}
 
+	formType := int(req.GetFormType())
+	if formType < 6 {
+		formType = 6
+	}
+
+	willBe := utils.Int32sToInts(req.GetWillBe())
+	if distinct := countDistinct(willBe); distinct > formType {
+		return nil, status.Errorf(codes.InvalidArgument,
+			"will_be has %d numbers, but a form of this type holds only %d", distinct, formType)
+	}
+
 	arch, err := s.archive(ctx, req.GetWindow())
 	if err != nil {
 		slog.Warn("GenerateForm: failed to load archive", "error", err)
@@ -111,13 +128,6 @@ func (s *LotteryService) GenerateForm(ctx context.Context, req *lotteryv1.Genera
 	}
 
 	mode := strengthMode(req.GetStrength())
-
-	formType := int(req.GetFormType())
-	if formType < 6 {
-		formType = 6
-	}
-
-	willBe := utils.Int32sToInts(req.GetWillBe())
 
 	gen := arch.NewFormGenerator(formType, mode)
 	results := gen.Generate(howMany, willBe)
@@ -210,6 +220,37 @@ func (s *LotteryService) ScoreForm(ctx context.Context, req *lotteryv1.ScoreForm
 		return nil, status.Error(codes.InvalidArgument, "form must contain at least 2 numbers")
 	}
 	return arch.ScoreForm(numbers), nil
+}
+
+// GetLatestDraw returns the newest draw in the archive, or NotFound when the
+// archive is empty.
+func (s *LotteryService) GetLatestDraw(ctx context.Context, req *lotteryv1.GetLatestDrawRequest) (*lotteryv1.GetLatestDrawResponse, error) {
+	if s.manager == nil || s.manager.repo == nil {
+		return nil, errNoDraws
+	}
+	draw, err := s.manager.repo.GetLatest(ctx)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, errNoDraws
+	}
+	if err != nil {
+		slog.Warn("GetLatestDraw: failed to read the latest draw", "error", err)
+		return nil, err
+	}
+	return &lotteryv1.GetLatestDrawResponse{
+		DrawNumber: int32(draw.DrawNumber),
+		DrawDate:   timestampProto(draw.DrawDate),
+		Numbers:    utils.IntsToInt32s(draw.Numbers),
+		Strong:     int32(draw.Strong),
+	}, nil
+}
+
+// countDistinct returns how many different numbers the slice holds.
+func countDistinct(numbers []int) int {
+	seen := make(map[int]struct{}, len(numbers))
+	for _, n := range numbers {
+		seen[n] = struct{}{}
+	}
+	return len(seen)
 }
 
 // strengthMode maps the proto Strength enum to the lottery-tree mode string

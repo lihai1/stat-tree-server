@@ -953,6 +953,114 @@ func (x *HealthCheckResponse) GetDrawsLoaded() int32 {
 	return 0
 }
 
+// GetLatestDrawRequest is an empty request for the newest draw.
+type GetLatestDrawRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLatestDrawRequest) Reset() {
+	*x = GetLatestDrawRequest{}
+	mi := &file_lottery_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLatestDrawRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLatestDrawRequest) ProtoMessage() {}
+
+func (x *GetLatestDrawRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLatestDrawRequest.ProtoReflect.Descriptor instead.
+func (*GetLatestDrawRequest) Descriptor() ([]byte, []int) {
+	return file_lottery_proto_rawDescGZIP(), []int{15}
+}
+
+// GetLatestDrawResponse is one historical draw with its winning numbers.
+type GetLatestDrawResponse struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	DrawNumber int32                  `protobuf:"varint,1,opt,name=draw_number,json=drawNumber,proto3" json:"draw_number,omitempty"`
+	// Calendar date of the draw, at midnight UTC.
+	DrawDate *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=draw_date,json=drawDate,proto3" json:"draw_date,omitempty"`
+	// The six regular winning numbers.
+	Numbers       []int32 `protobuf:"varint,3,rep,packed,name=numbers,proto3" json:"numbers,omitempty"`
+	Strong        int32   `protobuf:"varint,4,opt,name=strong,proto3" json:"strong,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLatestDrawResponse) Reset() {
+	*x = GetLatestDrawResponse{}
+	mi := &file_lottery_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLatestDrawResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLatestDrawResponse) ProtoMessage() {}
+
+func (x *GetLatestDrawResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_lottery_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLatestDrawResponse.ProtoReflect.Descriptor instead.
+func (*GetLatestDrawResponse) Descriptor() ([]byte, []int) {
+	return file_lottery_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *GetLatestDrawResponse) GetDrawNumber() int32 {
+	if x != nil {
+		return x.DrawNumber
+	}
+	return 0
+}
+
+func (x *GetLatestDrawResponse) GetDrawDate() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DrawDate
+	}
+	return nil
+}
+
+func (x *GetLatestDrawResponse) GetNumbers() []int32 {
+	if x != nil {
+		return x.Numbers
+	}
+	return nil
+}
+
+func (x *GetLatestDrawResponse) GetStrong() int32 {
+	if x != nil {
+		return x.Strong
+	}
+	return 0
+}
+
 // SimulateRequest backtests a user's form against historical draws.
 // The form may contain 6, 8, 10, or 12 numbers (systematic forms).
 // For N > 6, all C(N,6) combinations are played per draw.
@@ -990,7 +1098,7 @@ type SimulateRequest struct {
 
 func (x *SimulateRequest) Reset() {
 	*x = SimulateRequest{}
-	mi := &file_lottery_proto_msgTypes[15]
+	mi := &file_lottery_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1002,7 +1110,7 @@ func (x *SimulateRequest) String() string {
 func (*SimulateRequest) ProtoMessage() {}
 
 func (x *SimulateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_lottery_proto_msgTypes[15]
+	mi := &file_lottery_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1015,7 +1123,7 @@ func (x *SimulateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateRequest.ProtoReflect.Descriptor instead.
 func (*SimulateRequest) Descriptor() ([]byte, []int) {
-	return file_lottery_proto_rawDescGZIP(), []int{15}
+	return file_lottery_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *SimulateRequest) GetForm() []int32 {
@@ -1078,7 +1186,7 @@ type SimulateTierHit struct {
 
 func (x *SimulateTierHit) Reset() {
 	*x = SimulateTierHit{}
-	mi := &file_lottery_proto_msgTypes[16]
+	mi := &file_lottery_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1090,7 +1198,7 @@ func (x *SimulateTierHit) String() string {
 func (*SimulateTierHit) ProtoMessage() {}
 
 func (x *SimulateTierHit) ProtoReflect() protoreflect.Message {
-	mi := &file_lottery_proto_msgTypes[16]
+	mi := &file_lottery_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1103,7 +1211,7 @@ func (x *SimulateTierHit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateTierHit.ProtoReflect.Descriptor instead.
 func (*SimulateTierHit) Descriptor() ([]byte, []int) {
-	return file_lottery_proto_rawDescGZIP(), []int{16}
+	return file_lottery_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *SimulateTierHit) GetTier() int32 {
@@ -1157,7 +1265,7 @@ type SimulateDrawResult struct {
 
 func (x *SimulateDrawResult) Reset() {
 	*x = SimulateDrawResult{}
-	mi := &file_lottery_proto_msgTypes[17]
+	mi := &file_lottery_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1169,7 +1277,7 @@ func (x *SimulateDrawResult) String() string {
 func (*SimulateDrawResult) ProtoMessage() {}
 
 func (x *SimulateDrawResult) ProtoReflect() protoreflect.Message {
-	mi := &file_lottery_proto_msgTypes[17]
+	mi := &file_lottery_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1182,7 +1290,7 @@ func (x *SimulateDrawResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateDrawResult.ProtoReflect.Descriptor instead.
 func (*SimulateDrawResult) Descriptor() ([]byte, []int) {
-	return file_lottery_proto_rawDescGZIP(), []int{17}
+	return file_lottery_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *SimulateDrawResult) GetDrawNumber() int32 {
@@ -1259,7 +1367,7 @@ type SimulateTierSummary struct {
 
 func (x *SimulateTierSummary) Reset() {
 	*x = SimulateTierSummary{}
-	mi := &file_lottery_proto_msgTypes[18]
+	mi := &file_lottery_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1271,7 +1379,7 @@ func (x *SimulateTierSummary) String() string {
 func (*SimulateTierSummary) ProtoMessage() {}
 
 func (x *SimulateTierSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_lottery_proto_msgTypes[18]
+	mi := &file_lottery_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1284,7 +1392,7 @@ func (x *SimulateTierSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateTierSummary.ProtoReflect.Descriptor instead.
 func (*SimulateTierSummary) Descriptor() ([]byte, []int) {
-	return file_lottery_proto_rawDescGZIP(), []int{18}
+	return file_lottery_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SimulateTierSummary) GetTier() int32 {
@@ -1335,7 +1443,7 @@ type SimulateSummary struct {
 
 func (x *SimulateSummary) Reset() {
 	*x = SimulateSummary{}
-	mi := &file_lottery_proto_msgTypes[19]
+	mi := &file_lottery_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1347,7 +1455,7 @@ func (x *SimulateSummary) String() string {
 func (*SimulateSummary) ProtoMessage() {}
 
 func (x *SimulateSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_lottery_proto_msgTypes[19]
+	mi := &file_lottery_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1360,7 +1468,7 @@ func (x *SimulateSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateSummary.ProtoReflect.Descriptor instead.
 func (*SimulateSummary) Descriptor() ([]byte, []int) {
-	return file_lottery_proto_rawDescGZIP(), []int{19}
+	return file_lottery_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SimulateSummary) GetTotalDraws() int32 {
@@ -1424,7 +1532,7 @@ type SimulateResponse struct {
 
 func (x *SimulateResponse) Reset() {
 	*x = SimulateResponse{}
-	mi := &file_lottery_proto_msgTypes[20]
+	mi := &file_lottery_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1436,7 +1544,7 @@ func (x *SimulateResponse) String() string {
 func (*SimulateResponse) ProtoMessage() {}
 
 func (x *SimulateResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_lottery_proto_msgTypes[20]
+	mi := &file_lottery_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1449,7 +1557,7 @@ func (x *SimulateResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SimulateResponse.ProtoReflect.Descriptor instead.
 func (*SimulateResponse) Descriptor() ([]byte, []int) {
-	return file_lottery_proto_rawDescGZIP(), []int{20}
+	return file_lottery_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SimulateResponse) GetDraws() []*SimulateDrawResult {
@@ -1526,7 +1634,14 @@ const file_lottery_proto_rawDesc = "" +
 	"\x13HealthCheckResponse\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\tR\aversion\x12!\n" +
-	"\fdraws_loaded\x18\x03 \x01(\x05R\vdrawsLoaded\"\x83\x02\n" +
+	"\fdraws_loaded\x18\x03 \x01(\x05R\vdrawsLoaded\"\x16\n" +
+	"\x14GetLatestDrawRequest\"\xa3\x01\n" +
+	"\x15GetLatestDrawResponse\x12\x1f\n" +
+	"\vdraw_number\x18\x01 \x01(\x05R\n" +
+	"drawNumber\x127\n" +
+	"\tdraw_date\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\bdrawDate\x12\x18\n" +
+	"\anumbers\x18\x03 \x03(\x05R\anumbers\x12\x16\n" +
+	"\x06strong\x18\x04 \x01(\x05R\x06strong\"\x83\x02\n" +
 	"\x0fSimulateRequest\x12\x12\n" +
 	"\x04form\x18\x01 \x03(\x05R\x04form\x12\x16\n" +
 	"\x06strong\x18\x02 \x01(\x05R\x06strong\x12=\n" +
@@ -1574,14 +1689,15 @@ const file_lottery_proto_rawDesc = "" +
 	"\x14STRENGTH_UNSPECIFIED\x10\x00\x12\b\n" +
 	"\x04WEAK\x10\x01\x12\n" +
 	"\n" +
-	"\x06STRONG\x10\x022\x8f\x05\n" +
+	"\x06STRONG\x10\x022\x88\x06\n" +
 	"\x0eLotteryService\x12_\n" +
 	"\vHealthCheck\x12\x1e.lottery.v1.HealthCheckRequest\x1a\x1f.lottery.v1.HealthCheckResponse\"\x0f\x82\xd3\xe4\x93\x02\t\x12\a/health\x12p\n" +
 	"\fGenerateForm\x12\x1f.lottery.v1.GenerateFormRequest\x1a .lottery.v1.GenerateFormResponse\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/generate/form\x12t\n" +
 	"\rGetStatistics\x12 .lottery.v1.GetStatisticsRequest\x1a!.lottery.v1.GetStatisticsResponse\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/generate/pares\x12d\n" +
 	"\aAnalyze\x12\x1a.lottery.v1.AnalyzeRequest\x1a\x1b.lottery.v1.AnalyzeResponse\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/generate/analyze\x12d\n" +
 	"\tScoreForm\x12\x1c.lottery.v1.ScoreFormRequest\x1a\x1d.lottery.v1.ScoreFormResponse\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/api/score/form\x12h\n" +
-	"\bSimulate\x12\x1b.lottery.v1.SimulateRequest\x1a\x1c.lottery.v1.SimulateResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/generate/simulateBU\n" +
+	"\bSimulate\x12\x1b.lottery.v1.SimulateRequest\x1a\x1c.lottery.v1.SimulateResponse\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/generate/simulate\x12w\n" +
+	"\rGetLatestDraw\x12 .lottery.v1.GetLatestDrawRequest\x1a!.lottery.v1.GetLatestDrawResponse\"!\x82\xd3\xe4\x93\x02\x1b\x12\x19/api/generate/latest-drawBU\n" +
 	"\x1bcom.statistiloto.lottery.v1P\x01Z4github.com/lihai1/stat-tree-server/pkg/gen;lotteryv1b\x06proto3"
 
 var (
@@ -1597,7 +1713,7 @@ func file_lottery_proto_rawDescGZIP() []byte {
 }
 
 var file_lottery_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_lottery_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_lottery_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_lottery_proto_goTypes = []any{
 	(Strength)(0),                 // 0: lottery.v1.Strength
 	(*DateWindow)(nil),            // 1: lottery.v1.DateWindow
@@ -1615,17 +1731,19 @@ var file_lottery_proto_goTypes = []any{
 	(*ScoreFormResponse)(nil),     // 13: lottery.v1.ScoreFormResponse
 	(*HealthCheckRequest)(nil),    // 14: lottery.v1.HealthCheckRequest
 	(*HealthCheckResponse)(nil),   // 15: lottery.v1.HealthCheckResponse
-	(*SimulateRequest)(nil),       // 16: lottery.v1.SimulateRequest
-	(*SimulateTierHit)(nil),       // 17: lottery.v1.SimulateTierHit
-	(*SimulateDrawResult)(nil),    // 18: lottery.v1.SimulateDrawResult
-	(*SimulateTierSummary)(nil),   // 19: lottery.v1.SimulateTierSummary
-	(*SimulateSummary)(nil),       // 20: lottery.v1.SimulateSummary
-	(*SimulateResponse)(nil),      // 21: lottery.v1.SimulateResponse
-	(*timestamppb.Timestamp)(nil), // 22: google.protobuf.Timestamp
+	(*GetLatestDrawRequest)(nil),  // 16: lottery.v1.GetLatestDrawRequest
+	(*GetLatestDrawResponse)(nil), // 17: lottery.v1.GetLatestDrawResponse
+	(*SimulateRequest)(nil),       // 18: lottery.v1.SimulateRequest
+	(*SimulateTierHit)(nil),       // 19: lottery.v1.SimulateTierHit
+	(*SimulateDrawResult)(nil),    // 20: lottery.v1.SimulateDrawResult
+	(*SimulateTierSummary)(nil),   // 21: lottery.v1.SimulateTierSummary
+	(*SimulateSummary)(nil),       // 22: lottery.v1.SimulateSummary
+	(*SimulateResponse)(nil),      // 23: lottery.v1.SimulateResponse
+	(*timestamppb.Timestamp)(nil), // 24: google.protobuf.Timestamp
 }
 var file_lottery_proto_depIdxs = []int32{
-	22, // 0: lottery.v1.DateWindow.from:type_name -> google.protobuf.Timestamp
-	22, // 1: lottery.v1.DateWindow.to:type_name -> google.protobuf.Timestamp
+	24, // 0: lottery.v1.DateWindow.from:type_name -> google.protobuf.Timestamp
+	24, // 1: lottery.v1.DateWindow.to:type_name -> google.protobuf.Timestamp
 	1,  // 2: lottery.v1.GenerateFormRequest.window:type_name -> lottery.v1.DateWindow
 	0,  // 3: lottery.v1.GenerateFormRequest.strength:type_name -> lottery.v1.Strength
 	3,  // 4: lottery.v1.GenerateFormResponse.forms:type_name -> lottery.v1.NumberSet
@@ -1636,30 +1754,33 @@ var file_lottery_proto_depIdxs = []int32{
 	11, // 9: lottery.v1.AnalyzeResponse.frequency_groups:type_name -> lottery.v1.FrequencyGroup
 	10, // 10: lottery.v1.FrequencyGroup.entries:type_name -> lottery.v1.FrequencyEntry
 	1,  // 11: lottery.v1.ScoreFormRequest.window:type_name -> lottery.v1.DateWindow
-	1,  // 12: lottery.v1.SimulateRequest.archive_window:type_name -> lottery.v1.DateWindow
-	1,  // 13: lottery.v1.SimulateRequest.simulate_window:type_name -> lottery.v1.DateWindow
-	22, // 14: lottery.v1.SimulateDrawResult.draw_date:type_name -> google.protobuf.Timestamp
-	17, // 15: lottery.v1.SimulateDrawResult.tier_hits:type_name -> lottery.v1.SimulateTierHit
-	19, // 16: lottery.v1.SimulateSummary.tier_summaries:type_name -> lottery.v1.SimulateTierSummary
-	18, // 17: lottery.v1.SimulateResponse.draws:type_name -> lottery.v1.SimulateDrawResult
-	20, // 18: lottery.v1.SimulateResponse.summary:type_name -> lottery.v1.SimulateSummary
-	14, // 19: lottery.v1.LotteryService.HealthCheck:input_type -> lottery.v1.HealthCheckRequest
-	2,  // 20: lottery.v1.LotteryService.GenerateForm:input_type -> lottery.v1.GenerateFormRequest
-	5,  // 21: lottery.v1.LotteryService.GetStatistics:input_type -> lottery.v1.GetStatisticsRequest
-	8,  // 22: lottery.v1.LotteryService.Analyze:input_type -> lottery.v1.AnalyzeRequest
-	12, // 23: lottery.v1.LotteryService.ScoreForm:input_type -> lottery.v1.ScoreFormRequest
-	16, // 24: lottery.v1.LotteryService.Simulate:input_type -> lottery.v1.SimulateRequest
-	15, // 25: lottery.v1.LotteryService.HealthCheck:output_type -> lottery.v1.HealthCheckResponse
-	4,  // 26: lottery.v1.LotteryService.GenerateForm:output_type -> lottery.v1.GenerateFormResponse
-	7,  // 27: lottery.v1.LotteryService.GetStatistics:output_type -> lottery.v1.GetStatisticsResponse
-	9,  // 28: lottery.v1.LotteryService.Analyze:output_type -> lottery.v1.AnalyzeResponse
-	13, // 29: lottery.v1.LotteryService.ScoreForm:output_type -> lottery.v1.ScoreFormResponse
-	21, // 30: lottery.v1.LotteryService.Simulate:output_type -> lottery.v1.SimulateResponse
-	25, // [25:31] is the sub-list for method output_type
-	19, // [19:25] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	24, // 12: lottery.v1.GetLatestDrawResponse.draw_date:type_name -> google.protobuf.Timestamp
+	1,  // 13: lottery.v1.SimulateRequest.archive_window:type_name -> lottery.v1.DateWindow
+	1,  // 14: lottery.v1.SimulateRequest.simulate_window:type_name -> lottery.v1.DateWindow
+	24, // 15: lottery.v1.SimulateDrawResult.draw_date:type_name -> google.protobuf.Timestamp
+	19, // 16: lottery.v1.SimulateDrawResult.tier_hits:type_name -> lottery.v1.SimulateTierHit
+	21, // 17: lottery.v1.SimulateSummary.tier_summaries:type_name -> lottery.v1.SimulateTierSummary
+	20, // 18: lottery.v1.SimulateResponse.draws:type_name -> lottery.v1.SimulateDrawResult
+	22, // 19: lottery.v1.SimulateResponse.summary:type_name -> lottery.v1.SimulateSummary
+	14, // 20: lottery.v1.LotteryService.HealthCheck:input_type -> lottery.v1.HealthCheckRequest
+	2,  // 21: lottery.v1.LotteryService.GenerateForm:input_type -> lottery.v1.GenerateFormRequest
+	5,  // 22: lottery.v1.LotteryService.GetStatistics:input_type -> lottery.v1.GetStatisticsRequest
+	8,  // 23: lottery.v1.LotteryService.Analyze:input_type -> lottery.v1.AnalyzeRequest
+	12, // 24: lottery.v1.LotteryService.ScoreForm:input_type -> lottery.v1.ScoreFormRequest
+	18, // 25: lottery.v1.LotteryService.Simulate:input_type -> lottery.v1.SimulateRequest
+	16, // 26: lottery.v1.LotteryService.GetLatestDraw:input_type -> lottery.v1.GetLatestDrawRequest
+	15, // 27: lottery.v1.LotteryService.HealthCheck:output_type -> lottery.v1.HealthCheckResponse
+	4,  // 28: lottery.v1.LotteryService.GenerateForm:output_type -> lottery.v1.GenerateFormResponse
+	7,  // 29: lottery.v1.LotteryService.GetStatistics:output_type -> lottery.v1.GetStatisticsResponse
+	9,  // 30: lottery.v1.LotteryService.Analyze:output_type -> lottery.v1.AnalyzeResponse
+	13, // 31: lottery.v1.LotteryService.ScoreForm:output_type -> lottery.v1.ScoreFormResponse
+	23, // 32: lottery.v1.LotteryService.Simulate:output_type -> lottery.v1.SimulateResponse
+	17, // 33: lottery.v1.LotteryService.GetLatestDraw:output_type -> lottery.v1.GetLatestDrawResponse
+	27, // [27:34] is the sub-list for method output_type
+	20, // [20:27] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_lottery_proto_init() }
@@ -1674,7 +1795,7 @@ func file_lottery_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_lottery_proto_rawDesc), len(file_lottery_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   21,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

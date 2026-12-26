@@ -118,6 +118,9 @@ func (ps *PaisScraper) FetchPrizeAmounts(drawNumber int) ([]float64, error) {
 func (ps *PaisScraper) parseCSV(reader io.Reader) ([]models.LotteryResult, error) {
 	csvReader := csv.NewReader(reader)
 	csvReader.Comma = ','
+	// Row lengths are checked in parseRecord, so one odd row is skipped there
+	// instead of failing the whole file.
+	csvReader.FieldsPerRecord = -1
 
 	var results []models.LotteryResult
 
@@ -153,7 +156,7 @@ func (ps *PaisScraper) parseCSV(reader io.Reader) ([]models.LotteryResult, error
 
 // parseRecord parses a single CSV record into a LotteryResult
 func (ps *PaisScraper) parseRecord(record []string) (models.LotteryResult, error) {
-	if len(record) < 8 {
+	if len(record) < 9 {
 		return models.LotteryResult{}, fmt.Errorf("invalid record length: %d", len(record))
 	}
 

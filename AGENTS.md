@@ -31,7 +31,7 @@ The orchestrator repo's `make proto-go` runs this inside the container.
 - `internal/seeder/` — `lottery_seeder.go`, seeds DB on first boot if empty; `prize_seeder.go`, populates `prize_amounts`.
 - `internal/services/` — `lottery_service.go`, gRPC service impl; `simulate.go`, Simulate backtest logic; `lottery_manager.go`, LRU archive cache. Archive is cached per date window and shared across RPCs.
 - `internal/server/` — `grpc.go` (gRPC server), `gateway.go` (REST gateway + swagger).
-- `internal/middleware/` — `auth.go` (JWT validation), `logging.go`.
+- `internal/middleware/` — `auth.go` (JWT validation), `recovery.go` (a panic in one gRPC call becomes `Internal` instead of stopping the process), `logging.go`.
 - `internal/startup/` — `server.go`, wiring + scraper cron scheduler.
 - `internal/models/` — `lottery_result.go` domain model.
 - `db-migration/` — Liquibase YAML changelogs (table: `lottery_results`).
@@ -41,7 +41,8 @@ The orchestrator repo's `make proto-go` runs this inside the container.
 
 `lottery.v1.LotteryService` (proto/lottery.proto:18):
 
-- `HealthCheck`, `GenerateForm`, `GetStatistics`, `Analyze`, `ScoreForm`, `Simulate`.
+- `HealthCheck`, `GenerateForm`, `GetStatistics`, `Analyze`, `ScoreForm`, `Simulate`,
+  `GetLatestDraw`.
 
 Both the gRPC server and the REST gateway validate JWTs using the same
 `AuthMiddleware` instance (shared JWKS cache). The gRPC interceptor reads the
@@ -53,6 +54,7 @@ REST gateway (via grpc-gateway, gateway.go):
 
 - `GET /health` (open)
 - `POST /api/generate/form`, `POST /api/generate/pares`, `POST /api/generate/analyze`, `POST /api/generate/simulate`, `POST /api/score/form`
+- `GET /api/generate/latest-draw`
 - `GET /swagger` (openapi JSON)
 
 `/health` is always open. All other routes (both gRPC and HTTP) require JWT
@@ -67,7 +69,9 @@ when `AUTH_ENABLED=true`.
 ## Scraper
 
 - `internal/scraper/pais_scraper.go` — downloads CSV from pais.co.il (external site).
-- Cron in `startup/server.go:startScraperScheduler`.
+- Cron in `startup/server.go:startScraperScheduler`. It also runs once in the background at every
+  startup: a new database is created with old draws only (up to 2015), and the interval starts over
+  on each restart.
 - `LOTTERY_SCRAPER_CRON` (default `0 3 * * *` = daily 03:00).
 - Cron parser is a simple custom one: supports daily, hourly, 15-min only. For complex
   cron, integrate `robfig/cron` — do not extend the hand-rolled parser.
@@ -119,7 +123,8 @@ See `.env.example`.
 - Default archive start date: `2004-02-12` (current Israeli Lotto format, numbers 1–37).
 - `GetStatistics` rejects `form_type > 6` (the tree is built through depth 6). Response includes `total_draws_in_range` (number of draws in the requested date window).
 - `Analyze` treats all supplied numbers as regular numbers — no trailing strong-number stripping. `FrequencyGroup.combos` is populated with the universe denominator C(37, size).
-- `GenerateForm` rejects non-positive `how_many` with `InvalidArgument` (no silent default).
+- `GenerateForm` rejects non-positive `how_many` with `InvalidArgument` (no silent default), and also more distinct `will_be` numbers than the form holds.
+- `GetLatestDraw` returns the newest draw by date; an empty archive is `NotFound`.
 - `ScoreForm` returns an absolute pair-heat index: `heat = observed_pair_hits / (draws × C(len(form),2) × C(6,2)/C(37,2)) × 100`, where 100 = random expectation. Descriptive, not predictive. Rejects forms with fewer than 2 numbers.
 
 ## Gotchas

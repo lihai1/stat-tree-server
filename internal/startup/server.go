@@ -126,8 +126,8 @@ func NewServer(cfg *config.Config) (*Server, error) {
 	return s, nil
 }
 
-// startScraperScheduler runs a ticker that refreshes lottery_results on the
-// configured cron schedule. A simple daily/hourly ticker is used here; for
+// startScraperScheduler refreshes lottery_results in the background: once at
+// startup, and then on the configured cron schedule. A simple daily/hourly ticker is used here; for
 // arbitrary cron expressions a library like robfig/cron would be needed.
 func (s *Server) startScraperScheduler(cronSpec string, runner *services.ScraperRunner) {
 	interval := parseCronAsInterval(cronSpec)
@@ -137,27 +137,31 @@ func (s *Server) startScraperScheduler(cronSpec string, runner *services.Scraper
 	}
 	slog.Info("starting scheduled scraper", "interval", interval.String())
 
-	go func() {
-		ticker := time.NewTicker(interval)
-		defer ticker.Stop()
-
-		refresh := func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 150*time.Second)
-			defer cancel()
-			if _, err := runner.RunOnce(ctx, nil); err != nil {
-				slog.Warn("scheduled scraper run failed", "error", err)
-			}
+	go runNowAndEvery(interval, s.scraperStop, func() {
+		ctx, cancel := context.WithTimeout(context.Background(), 150*time.Second)
+		defer cancel()
+		if _, err := runner.RunOnce(ctx, nil); err != nil {
+			slog.Warn("scheduled scraper run failed", "error", err)
 		}
+	})
+}
 
-		for {
-			select {
-			case <-ticker.C:
-				refresh()
-			case <-s.scraperStop:
-				return
-			}
+// runNowAndEvery calls refresh once right away and then on every interval,
+// until stop is closed. The first call matters: the ticker starts over on every
+// restart, and the database may hold only the old draws it was created with.
+func runNowAndEvery(interval time.Duration, stop <-chan struct{}, refresh func()) {
+	ticker := time.NewTicker(interval)
+	defer ticker.Stop()
+
+	refresh()
+	for {
+		select {
+		case <-ticker.C:
+			refresh()
+		case <-stop:
+			return
 		}
-	}()
+	}
 }
 
 // parseCronAsInterval converts a simple cron spec into a refresh interval.

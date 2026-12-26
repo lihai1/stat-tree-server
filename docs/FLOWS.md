@@ -59,6 +59,10 @@ sequenceDiagram
         SVC->>ARCH: Iterate draws, match combinations per draw
         ARCH-->>SVC: Per-draw results + summary
         SVC-->>BFF: SimulateResponse
+    else GetLatestDraw (no archive needed)
+        SVC->>REPO: GetLatest(ctx)
+        REPO-->>SVC: newest LotteryResult
+        SVC-->>BFF: GetLatestDrawResponse { draw_number, draw_date, numbers, strong }
     end
 ```
 
@@ -100,6 +104,7 @@ sequenceDiagram
     participant DB as PostgreSQL
     participant MGR as LotteryManager
 
+    SVC->>SVC: Startup — run once in the background
     CRON->>SVC: Trigger (LOTTERY_SCRAPER_CRON, default 0 3 * * *)
     SVC->>SCR: Run scraper
 
@@ -189,7 +194,7 @@ flowchart TD
     SEEDRUN --> SCRAPER
     SKIP --> SCRAPER
 
-    SCRAPER[Start scraper scheduler<br/>cron: LOTTERY_SCRAPER_CRON] --> AUTH{AUTH_ENABLED?}
+    SCRAPER[Start scraper scheduler<br/>first run now, in the background<br/>cron: LOTTERY_SCRAPER_CRON] --> AUTH{AUTH_ENABLED?}
     AUTH -->|true| AUTHINIT[Initialize AuthMiddleware<br/>JWKS cache, Keycloak config]
     AUTH -->|false| AUTHSKIP[Skip JWT validation]
     AUTHINIT --> GRPC

@@ -67,6 +67,14 @@ service LotteryService {
       body: "*"
     };
   }
+
+  // GetLatestDraw returns the newest draw in the archive (by draw date).
+  // NOT_FOUND when the archive holds no draws.
+  rpc GetLatestDraw(GetLatestDrawRequest) returns (GetLatestDrawResponse) {
+    option (google.api.http) = {
+      get: "/api/generate/latest-draw"
+    };
+  }
 }
 
 // Strength selects whether strong-ball statistics are used.
@@ -199,6 +207,19 @@ message HealthCheckResponse {
   string status = 1;
   string version = 2;
   int32 draws_loaded = 3;
+}
+
+// GetLatestDrawRequest is an empty request for the newest draw.
+message GetLatestDrawRequest {}
+
+// GetLatestDrawResponse is one historical draw with its winning numbers.
+message GetLatestDrawResponse {
+  int32 draw_number = 1;
+  // Calendar date of the draw, at midnight UTC.
+  google.protobuf.Timestamp draw_date = 2;
+  // The six regular winning numbers.
+  repeated int32 numbers = 3;
+  int32 strong = 4;
 }
 
 // ── Simulate (backtest) ───────────────────────────────────────────

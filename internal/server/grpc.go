@@ -20,13 +20,14 @@ type GRPCServer struct {
 
 // NewGRPCServer creates a new gRPC server instance. The authMW interceptor
 // validates JWTs on every unary call, reusing the same AuthMiddleware (and
-// JWKS cache) as the HTTP REST gateway.
+// JWKS cache) as the HTTP REST gateway. GRPCRecovery runs first, so a panic in
+// one call never stops the process.
 func NewGRPCServer(port string, lotteryService *services.LotteryService, authMW *middleware.AuthMiddleware) *GRPCServer {
-	opts := []grpc.ServerOption{}
+	interceptors := []grpc.UnaryServerInterceptor{middleware.GRPCRecovery}
 	if authMW != nil {
-		opts = append(opts, grpc.UnaryInterceptor(authMW.GRPCUnaryInterceptor()))
+		interceptors = append(interceptors, authMW.GRPCUnaryInterceptor())
 	}
-	s := grpc.NewServer(opts...)
+	s := grpc.NewServer(grpc.ChainUnaryInterceptor(interceptors...))
 	lotteryv1.RegisterLotteryServiceServer(s, lotteryService)
 
 	return &GRPCServer{

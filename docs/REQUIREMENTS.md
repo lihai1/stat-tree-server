@@ -43,11 +43,19 @@ Derived from the actual codebase (`go.mod`, `internal/`, `db-migration/`,
   not predictive. Forms with fewer than 2 numbers are rejected with
   `InvalidArgument`. Response also exposes the raw components
   (`observed_pair_hits`, `expected_pair_hits`, `draws`, `pair_count`).
+- **FR-4c** `GetLatestDraw` — return the newest draw in the archive by draw date
+  (number, date, regular numbers, strong number). `NotFound` when the archive is
+  empty.
+- **FR-4d** `GenerateForm` rejects with `InvalidArgument` a request with more
+  distinct `will_be` numbers than the form holds.
+- **FR-4e** A panic while handling one gRPC call returns `Internal` to that
+  caller and is logged with its stack; the service keeps running.
 
 ### Scraper & Seeder
 
 - **FR-5** Scheduled scraper fetches fresh lottery draws from the Israeli
-  lottery site (pais.co.il) on a cron schedule (default: `0 3 * * *`).
+  lottery site (pais.co.il) on a cron schedule (default: `0 3 * * *`), and once
+  in the background at every startup. CSV rows with missing fields are skipped.
 - **FR-5a** Prize scraper populates the `prize_amounts` JSONB column on
   `lottery_results` (per-tier ILS prizes per draw, length-8 array). Used by
   `Simulate` for real per-draw prize data. Null when not yet fetched —
@@ -142,7 +150,8 @@ Derived from the actual codebase (`go.mod`, `internal/`, `db-migration/`,
 ## Scraper Requirements
 
 - **SCR-1** Cron schedule configurable via `LOTTERY_SCRAPER_CRON` env var
-  (default: `0 3 * * *` — daily at 03:00).
+  (default: `0 3 * * *` — daily at 03:00). The scraper also runs once at
+  startup, without delaying it.
 - **SCR-2** `LOTTERY_SEED_ON_BOOT=true` seeds from `lotto.data` on first
   boot if the table is empty.
 - **SCR-3** Scraper inserts only new draws via `InsertNewDraws`

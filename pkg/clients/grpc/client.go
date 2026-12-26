@@ -50,6 +50,11 @@ func (c *Client) Analyze(ctx context.Context, req *lotteryv1.AnalyzeRequest) (*l
 	return c.client.Analyze(ctx, req)
 }
 
+// GetLatestDraw returns the newest draw in the archive
+func (c *Client) GetLatestDraw(ctx context.Context, req *lotteryv1.GetLatestDrawRequest) (*lotteryv1.GetLatestDrawResponse, error) {
+	return c.client.GetLatestDraw(ctx, req)
+}
+
 // Close closes the client connection
 func (c *Client) Close() error {
 	if c.conn != nil {

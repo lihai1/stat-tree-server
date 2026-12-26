@@ -6,8 +6,7 @@
   },
   "tags": [
     {
-      "name": "LotteryService",
-      "description": "LotteryService is the contract between the Java BFF and the Go\nlottery-stats-server. The Go service owns the tree-based analysis engine\n(internal/lottery-tree) and the lottery_results store. It is stateless\nbeyond the historical draws table: no user data, no saved forms."
+      "name": "LotteryService"
     }
   ],
   "consumes": [
@@ -80,6 +79,29 @@
             }
           }
         ],
+        "tags": [
+          "LotteryService"
+        ]
+      }
+    },
+    "/api/generate/latest-draw": {
+      "get": {
+        "summary": "GetLatestDraw returns the newest draw in the archive (by draw date).\nNOT_FOUND when the archive holds no draws.",
+        "operationId": "LotteryService_GetLatestDraw",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetLatestDrawResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
         "tags": [
           "LotteryService"
         ]
@@ -378,6 +400,33 @@
         }
       },
       "description": "GenerateFormResponse is a list of generated combinations."
+    },
+    "v1GetLatestDrawResponse": {
+      "type": "object",
+      "properties": {
+        "draw_number": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "draw_date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Calendar date of the draw, at midnight UTC."
+        },
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "description": "The six regular winning numbers."
+        },
+        "strong": {
+          "type": "integer",
+          "format": "int32"
+        }
+      },
+      "description": "GetLatestDrawResponse is one historical draw with its winning numbers."
     },
     "v1GetStatisticsRequest": {
       "type": "object",

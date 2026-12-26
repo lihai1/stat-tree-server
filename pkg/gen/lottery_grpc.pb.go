@@ -25,6 +25,7 @@ const (
 	LotteryService_Analyze_FullMethodName       = "/lottery.v1.LotteryService/Analyze"
 	LotteryService_ScoreForm_FullMethodName     = "/lottery.v1.LotteryService/ScoreForm"
 	LotteryService_Simulate_FullMethodName      = "/lottery.v1.LotteryService/Simulate"
+	LotteryService_GetLatestDraw_FullMethodName = "/lottery.v1.LotteryService/GetLatestDraw"
 )
 
 // LotteryServiceClient is the client API for LotteryService service.
@@ -53,6 +54,9 @@ type LotteryServiceClient interface {
 	// Supports systematic forms (6, 8, 10, 12 numbers) where all C(N,6)
 	// combinations are played per draw.
 	Simulate(ctx context.Context, in *SimulateRequest, opts ...grpc.CallOption) (*SimulateResponse, error)
+	// GetLatestDraw returns the newest draw in the archive (by draw date).
+	// NOT_FOUND when the archive holds no draws.
+	GetLatestDraw(ctx context.Context, in *GetLatestDrawRequest, opts ...grpc.CallOption) (*GetLatestDrawResponse, error)
 }
 
 type lotteryServiceClient struct {
@@ -123,6 +127,16 @@ func (c *lotteryServiceClient) Simulate(ctx context.Context, in *SimulateRequest
 	return out, nil
 }
 
+func (c *lotteryServiceClient) GetLatestDraw(ctx context.Context, in *GetLatestDrawRequest, opts ...grpc.CallOption) (*GetLatestDrawResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetLatestDrawResponse)
+	err := c.cc.Invoke(ctx, LotteryService_GetLatestDraw_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // LotteryServiceServer is the server API for LotteryService service.
 // All implementations must embed UnimplementedLotteryServiceServer
 // for forward compatibility.
@@ -149,6 +163,9 @@ type LotteryServiceServer interface {
 	// Supports systematic forms (6, 8, 10, 12 numbers) where all C(N,6)
 	// combinations are played per draw.
 	Simulate(context.Context, *SimulateRequest) (*SimulateResponse, error)
+	// GetLatestDraw returns the newest draw in the archive (by draw date).
+	// NOT_FOUND when the archive holds no draws.
+	GetLatestDraw(context.Context, *GetLatestDrawRequest) (*GetLatestDrawResponse, error)
 	mustEmbedUnimplementedLotteryServiceServer()
 }
 
@@ -176,6 +193,9 @@ func (UnimplementedLotteryServiceServer) ScoreForm(context.Context, *ScoreFormRe
 }
 func (UnimplementedLotteryServiceServer) Simulate(context.Context, *SimulateRequest) (*SimulateResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Simulate not implemented")
+}
+func (UnimplementedLotteryServiceServer) GetLatestDraw(context.Context, *GetLatestDrawRequest) (*GetLatestDrawResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetLatestDraw not implemented")
 }
 func (UnimplementedLotteryServiceServer) mustEmbedUnimplementedLotteryServiceServer() {}
 func (UnimplementedLotteryServiceServer) testEmbeddedByValue()                        {}
@@ -306,6 +326,24 @@ func _LotteryService_Simulate_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _LotteryService_GetLatestDraw_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetLatestDrawRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(LotteryServiceServer).GetLatestDraw(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: LotteryService_GetLatestDraw_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(LotteryServiceServer).GetLatestDraw(ctx, req.(*GetLatestDrawRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // LotteryService_ServiceDesc is the grpc.ServiceDesc for LotteryService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -336,6 +374,10 @@ var LotteryService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Simulate",
 			Handler:    _LotteryService_Simulate_Handler,
+		},
+		{
+			MethodName: "GetLatestDraw",
+			Handler:    _LotteryService_GetLatestDraw_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

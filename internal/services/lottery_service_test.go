@@ -156,6 +156,8 @@ var _ = Describe("LotteryService", func() {
 
 				_, err := service.GetStatistics(ctx, req)
 				Expect(err).To(HaveOccurred())
+				Expect(status.Code(err)).To(Equal(codes.InvalidArgument))
+				Expect(status.Convert(err).Message()).To(ContainSubstring("between 1 and 6"))
 			})
 
 			It("should reject form_type 8", func() {
@@ -166,6 +168,8 @@ var _ = Describe("LotteryService", func() {
 
 				_, err := service.GetStatistics(ctx, req)
 				Expect(err).To(HaveOccurred())
+				Expect(status.Code(err)).To(Equal(codes.InvalidArgument))
+				Expect(status.Convert(err).Message()).To(ContainSubstring("between 1 and 6"))
 			})
 
 			It("should accept form_type 6", func() {

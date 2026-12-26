@@ -6,6 +6,8 @@ import (
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/lihai1/stat-tree-server/internal/services"
@@ -65,6 +67,8 @@ var _ = Describe("Simulate", func() {
 			_, err := service.Simulate(ctx, req)
 
 			Expect(err).To(HaveOccurred())
+			Expect(status.Code(err)).To(Equal(codes.InvalidArgument))
+			Expect(status.Convert(err).Message()).To(ContainSubstring("at least 6 numbers"))
 		})
 
 		It("should accept exactly 6 numbers", func() {

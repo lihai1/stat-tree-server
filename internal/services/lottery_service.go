@@ -2,7 +2,6 @@ package services
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"time"
 
@@ -20,7 +19,7 @@ const version = "1.0.0"
 // group size exceeds the maximum depth the cached tree is built to. The tree
 // is built through depth 6 (the six regular numbers drawn), so groups larger
 // than six have no meaning and cannot be answered from the cache.
-var errUnsupportedGroupSize = errors.New("statistics: form_type must be between 1 and 6")
+var errUnsupportedGroupSize = status.Error(codes.InvalidArgument, "statistics: group size (form_type) must be between 1 and 6, because each draw has 6 regular numbers")
 
 // LotteryService implements the lotteryv1.LotteryServiceServer interface.
 // It is a thin layer over the LotteryManager cache and the LotteryArchive /

@@ -2,18 +2,19 @@ package services
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"sort"
 	"time"
 
 	"github.com/lihai1/stat-tree-server/internal/models"
 	lotteryv1 "github.com/lihai1/stat-tree-server/pkg/gen"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 // errInvalidForm is returned when the simulate request has fewer than 6 numbers.
-var errInvalidForm = errors.New("simulate: form must contain at least 6 numbers")
+var errInvalidForm = status.Error(codes.InvalidArgument, "simulate: form must contain at least 6 numbers")
 
 // Default prize amounts per tier (ILS) for the Israeli Lotto.
 // Tiers 1-2 have published minimums; tiers 3-8 are floating and use

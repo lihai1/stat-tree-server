@@ -23,6 +23,10 @@ const (
 	paisDrawURL = "https://www.pais.co.il/lotto/currentlotto.aspx?lotteryId=%d"
 )
 
+// firstDrawDate is the first draw of the seeded archive (lotto.data). The
+// pais.co.il CSV goes back to 1968; its earlier draws are left out.
+var firstDrawDate = time.Date(1994, time.March, 8, 0, 0, 0, 0, time.UTC)
+
 // browserHeaders are sent with HTML page requests. The pais.co.il ASP.NET
 // backend returns a server-error page for requests without a real
 // User-Agent (the CSV download endpoint is unaffected).
@@ -131,6 +135,7 @@ func (ps *PaisScraper) parseCSV(reader io.Reader) ([]models.LotteryResult, error
 	}
 
 	lineNum := 1
+	tooOld := 0
 	for {
 		record, err := csvReader.Read()
 		if err == io.EOF {
@@ -147,9 +152,14 @@ func (ps *PaisScraper) parseCSV(reader io.Reader) ([]models.LotteryResult, error
 			continue
 		}
 
-		results = append(results, result)
 		lineNum++
+		if result.DrawDate.Before(firstDrawDate) {
+			tooOld++
+			continue
+		}
+		results = append(results, result)
 	}
+	slog.Info("PaisScraper: CSV parsed", "draws", len(results), "skipped_before_archive_start", tooOld)
 
 	return results, nil
 }

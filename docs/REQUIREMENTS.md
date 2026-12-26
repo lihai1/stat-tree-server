@@ -55,7 +55,8 @@ Derived from the actual codebase (`go.mod`, `internal/`, `db-migration/`,
 
 - **FR-5** Scheduled scraper fetches fresh lottery draws from the Israeli
   lottery site (pais.co.il) on a cron schedule (default: `0 3 * * *`), and once
-  in the background at every startup. CSV rows with missing fields are skipped.
+  in the background at every startup. CSV rows with missing fields are skipped,
+  and so are draws before 1994-03-08, where the seeded archive starts.
 - **FR-5a** Prize scraper populates the `prize_amounts` JSONB column on
   `lottery_results` (per-tier ILS prizes per draw, length-8 array). Used by
   `Simulate` for real per-draw prize data. Null when not yet fetched —

@@ -101,7 +101,7 @@ Derived from the actual codebase (`go.mod`, `internal/`, `db-migration/`,
   pre-2004 6/49 rows where field 9 is a 7th regular up to 49) are silently
   dropped by the tree's bounds check. This is intentional — those values are
   not strong numbers in the current game.
-- **ALG-6** `GetStatistics` rejects `form_type > 6` — the tree is built
+- **ALG-6** `GetStatistics` rejects `form_type > 6` with `InvalidArgument` — the tree is built
   through depth 6 and larger group sizes have no meaning.
 - **ALG-7** `Analyze` treats all supplied numbers as regular numbers — no
   trailing number is stripped as a strong number. Each `FrequencyGroup.combos`

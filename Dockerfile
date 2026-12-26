@@ -3,20 +3,21 @@ FROM golang:1.25-alpine AS builder
 
 WORKDIR /app
 
-# Install protoc and required plugins
+# Install protoc and required plugins, pinned: a newer plugin can require a
+# newer Go than this image has. Keep the versions in step with Dockerfile.proto.
 RUN apk add --no-cache protobuf-dev curl git make
 
 # Install protoc-gen-go
-RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
 
 # Install protoc-gen-go-grpc
-RUN go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+RUN go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
 
 # Install protoc-gen-grpc-gateway
-RUN go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@latest
+RUN go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@v2.29.0
 
 # Install protoc-gen-openapiv2 (for Swagger/OpenAPI generation)
-RUN go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@latest
+RUN go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@v2.29.0
 
 # Copy go mod files
 COPY go.mod go.sum ./
